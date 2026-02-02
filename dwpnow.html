@@ -1,0 +1,967 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>UI Testing Report - dwpnow.com</title>
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+        
+        body {
+            font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, Oxygen, Ubuntu, Cantarell, sans-serif;
+            background: #f5f5f5;
+            color: #333;
+            line-height: 1.6;
+        }
+        
+        .header {
+            background: white;
+            padding: 20px 30px;
+            border-bottom: 1px solid #ddd;
+        }
+        
+        .header h1 {
+            font-size: 24px;
+            font-weight: 600;
+            margin-bottom: 8px;
+        }
+        
+        .header .metadata {
+            color: #666;
+            font-size: 13px;
+        }
+        
+        .container {
+            max-width: 1400px;
+            margin: 0 auto;
+            padding: 30px;
+        }
+        
+        .environment-section {
+            background: white;
+            padding: 25px;
+            border-radius: 6px;
+            margin-bottom: 25px;
+            box-shadow: 0 1px 3px rgba(0,0,0,0.1);
+        }
+        
+        .environment-section h2 {
+            font-size: 18px;
+            font-weight: 600;
+            margin-bottom: 15px;
+        }
+        
+        .env-table {
+            width: 100%;
+            border-collapse: collapse;
+        }
+        
+        .env-table td {
+            padding: 8px 12px;
+            border: 1px solid #e0e0e0;
+        }
+        
+        .env-table td:first-child {
+            font-weight: 600;
+            width: 150px;
+            background: #f9f9f9;
+        }
+        
+        .summary-section {
+            background: white;
+            padding: 25px;
+            border-radius: 6px;
+            margin-bottom: 25px;
+            box-shadow: 0 1px 3px rgba(0,0,0,0.1);
+        }
+        
+        .summary-section h2 {
+            font-size: 18px;
+            font-weight: 600;
+            margin-bottom: 15px;
+        }
+        
+        .summary-text {
+            font-size: 14px;
+            margin-bottom: 20px;
+        }
+        
+        .summary-stats {
+            display: flex;
+            gap: 20px;
+            flex-wrap: wrap;
+            margin-bottom: 20px;
+        }
+        
+        .stat-box {
+            display: flex;
+            align-items: center;
+            gap: 10px;
+        }
+        
+        .stat-box input[type="checkbox"] {
+            width: 18px;
+            height: 18px;
+        }
+        
+        .stat-number {
+            font-size: 16px;
+            font-weight: 600;
+        }
+        
+        .stat-label {
+            font-size: 14px;
+        }
+        
+        .failed { color: #d32f2f; }
+        .passed { color: #388e3c; }
+        .skipped { color: #f57c00; }
+        .expected { color: #fbc02d; }
+        .errors { color: #c62828; }
+        
+        .controls {
+            display: flex;
+            gap: 15px;
+            margin-bottom: 20px;
+        }
+        
+        .btn {
+            padding: 6px 12px;
+            border: 1px solid #ddd;
+            background: white;
+            border-radius: 4px;
+            cursor: pointer;
+            font-size: 13px;
+        }
+        
+        .btn:hover {
+            background: #f5f5f5;
+        }
+        
+        .results-section {
+            background: white;
+            border-radius: 6px;
+            box-shadow: 0 1px 3px rgba(0,0,0,0.1);
+            overflow: hidden;
+        }
+        
+        .results-table {
+            width: 100%;
+            border-collapse: collapse;
+        }
+        
+        .results-table thead {
+            background: #f9f9f9;
+            border-bottom: 2px solid #e0e0e0;
+        }
+        
+        .results-table th {
+            padding: 12px 15px;
+            text-align: left;
+            font-weight: 600;
+            font-size: 13px;
+            color: #555;
+        }
+        
+        .results-table td {
+            padding: 12px 15px;
+            border-bottom: 1px solid #f0f0f0;
+            font-size: 13px;
+        }
+        
+        .results-table tbody tr:hover {
+            background: #f9f9f9;
+        }
+        
+        .status-badge {
+            padding: 4px 10px;
+            border-radius: 3px;
+            font-size: 12px;
+            font-weight: 600;
+            display: inline-block;
+        }
+        
+        .status-failed {
+            background: #ffebee;
+            color: #c62828;
+        }
+        
+        .status-passed {
+            background: #e8f5e9;
+            color: #2e7d32;
+        }
+        
+        .expandable {
+            cursor: pointer;
+            position: relative;
+        }
+        
+        .expand-icon {
+            display: inline-block;
+            width: 0;
+            height: 0;
+            border-left: 5px solid transparent;
+            border-right: 5px solid transparent;
+            border-top: 6px solid #666;
+            margin-right: 8px;
+            transition: transform 0.2s;
+        }
+        
+        .expanded .expand-icon {
+            transform: rotate(180deg);
+        }
+        
+        .test-details {
+            display: none;
+            padding: 15px;
+            background: #fafafa;
+            border-top: 1px solid #e0e0e0;
+        }
+        
+        .test-details.show {
+            display: block;
+        }
+        
+        .test-details pre {
+            background: #f5f5f5;
+            padding: 12px;
+            border-radius: 4px;
+            overflow-x: auto;
+            font-size: 12px;
+            line-height: 1.5;
+            font-family: 'Courier New', monospace;
+            white-space: pre-wrap;
+        }
+        
+        .issue-severity {
+            padding: 3px 8px;
+            border-radius: 3px;
+            font-size: 11px;
+            font-weight: 600;
+            margin-left: 8px;
+        }
+        
+        .severity-critical {
+            background: #ffcdd2;
+            color: #b71c1c;
+        }
+        
+        .severity-high {
+            background: #ffe0b2;
+            color: #e65100;
+        }
+        
+        .severity-medium {
+            background: #fff9c4;
+            color: #f57f17;
+        }
+        
+        .severity-low {
+            background: #e1f5fe;
+            color: #01579b;
+        }
+    </style>
+</head>
+<body>
+    <div class="header">
+        <h1>ui-report.html</h1>
+        <div class="metadata">Report generated on 02-Feb-2026 at 16:23:31 by <strong>QA Testing v4.1.1</strong></div>
+    </div>
+    
+    <div class="container">
+        <!-- Environment Section -->
+        <div class="environment-section">
+            <h2>Environment</h2>
+            <table class="env-table">
+                <tr>
+                    <td>Python</td>
+                    <td>3.12.7</td>
+                </tr>
+                <tr>
+                    <td>Platform</td>
+                    <td>Windows-11-10.0.26200-SP0</td>
+                </tr>
+                <tr>
+                    <td>Packages</td>
+                    <td>pytest: 9.0.1<br>pluggy: 1.6.0</td>
+                </tr>
+                <tr>
+                    <td>Plugins</td>
+                    <td>html: 4.1.1<br>metadata: 3.1.1<br>xdist: 3.8.0</td>
+                </tr>
+            </table>
+        </div>
+        
+        <!-- Summary Section -->
+        <div class="summary-section">
+            <h2>Summary</h2>
+            <p class="summary-text">18 tests took 00:20:43.</p>
+            <p class="summary-text">(Un)check the boxes to filter the results.</p>
+            
+            <div class="summary-stats">
+                <div class="stat-box">
+                    <input type="checkbox" id="failed-check" checked>
+                    <label for="failed-check">
+                        <span class="stat-number failed">5</span>
+                        <span class="stat-label failed">Failed</span>
+                    </label>
+                </div>
+                
+                <div class="stat-box">
+                    <input type="checkbox" id="passed-check" checked>
+                    <label for="passed-check">
+                        <span class="stat-number passed">10</span>
+                        <span class="stat-label passed">Passed</span>
+                    </label>
+                </div>
+                
+                <div class="stat-box">
+                    <input type="checkbox" id="skipped-check">
+                    <label for="skipped-check">
+                        <span class="stat-number skipped">0</span>
+                        <span class="stat-label skipped">Skipped</span>
+                    </label>
+                </div>
+                
+                <div class="stat-box">
+                    <input type="checkbox" id="expected-check">
+                    <label for="expected-check">
+                        <span class="stat-number expected">3</span>
+                        <span class="stat-label expected">Expected failures</span>
+                    </label>
+                </div>
+                
+                <div class="stat-box">
+                    <input type="checkbox" id="error-check">
+                    <label for="error-check">
+                        <span class="stat-number errors">0</span>
+                        <span class="stat-label errors">Errors</span>
+                    </label>
+                </div>
+            </div>
+            
+            <div class="controls">
+                <button class="btn" onclick="expandAll()">Show all details</button>
+                <button class="btn" onclick="collapseAll()">Hide all details</button>
+            </div>
+        </div>
+        
+        <!-- Results Table -->
+        <div class="results-section">
+            <table class="results-table">
+                <thead>
+                    <tr>
+                        <th style="width: 80px;">Result</th>
+                        <th>Test</th>
+                        <th style="width: 100px;">Duration</th>
+                        <th style="width: 80px;">Links</th>
+                    </tr>
+                </thead>
+                <tbody>
+                    <!-- Test 1: Category Integrity Failure -->
+                    <tr class="test-row failed-test">
+                        <td><span class="status-badge status-failed">Failed</span></td>
+                        <td class="expandable" onclick="toggleDetails(this)">
+                            <span class="expand-icon"></span>
+                            test_category_integrity::test_product_placement_accuracy
+                            <span class="issue-severity severity-critical">CRITICAL</span>
+                        </td>
+                        <td>00:02:15</td>
+                        <td>—</td>
+                    </tr>
+                    <tr>
+                        <td colspan="4">
+                            <div class="test-details">
+                                <pre><strong>Issue:</strong> Category Integrity Failure
+
+<strong>Description:</strong>
+Multiple collection pages display unrelated products. Specifically, Safety Glasses appear in the following categories where they do not belong:
+• Cast Iron
+• Composite
+• Concrete
+• Granite
+• Stainless Steel
+• Logo Panels
+• Transit Products
+
+<strong>Business Impact:</strong>
+• Breaks user trust in website navigation
+• Makes product discovery unreliable
+• Confuses purchasing intent and decision-making
+• Damages brand credibility and professionalism
+
+<strong>Expected Behavior:</strong>
+Each collection page should display only products related to that specific category/material.
+
+<strong>Actual Behavior:</strong>
+Safety Glasses and other unrelated products appear across multiple material-specific collections.
+
+<strong>Severity:</strong> CRITICAL
+<strong>Status:</strong> FAILED</pre>
+                            </div>
+                        </td>
+                    </tr>
+                    
+                    <!-- Test 2: Promotional Banner Overuse -->
+                    <tr class="test-row failed-test">
+                        <td><span class="status-badge status-failed">Failed</span></td>
+                        <td class="expandable" onclick="toggleDetails(this)">
+                            <span class="expand-icon"></span>
+                            test_ui_elements::test_promotional_banner_placement
+                            <span class="issue-severity severity-medium">MEDIUM</span>
+                        </td>
+                        <td>00:01:08</td>
+                        <td>—</td>
+                    </tr>
+                    <tr>
+                        <td colspan="4">
+                            <div class="test-details">
+                                <pre><strong>Issue:</strong> Overuse of Global Promotional Banner
+
+<strong>Description:</strong>
+The yellow "Limited Time Offer" banner appears on all pages across the website, including non-shopping pages such as:
+• Login page
+• About Us page
+• FAQ page
+• Price & Stock Update page
+
+<strong>Business Impact:</strong>
+• Distracts users on informational and task-focused pages
+• Reduces content readability
+• Creates visual clutter and banner blindness
+
+<strong>Expected Behavior:</strong>
+Promotional banner should only appear on product and shopping-related pages.
+
+<strong>Actual Behavior:</strong>
+Banner appears on all pages including informational and account pages.
+
+<strong>Severity:</strong> MEDIUM
+<strong>Status:</strong> FAILED</pre>
+                            </div>
+                        </td>
+                    </tr>
+                    
+                    <!-- Test 3: Sale Badge Overuse -->
+                    <tr class="test-row failed-test">
+                        <td><span class="status-badge status-failed">Failed</span></td>
+                        <td class="expandable" onclick="toggleDetails(this)">
+                            <span class="expand-icon"></span>
+                            test_product_display::test_sale_badge_usage
+                            <span class="issue-severity severity-medium">MEDIUM</span>
+                        </td>
+                        <td>00:01:22</td>
+                        <td>—</td>
+                    </tr>
+                    <tr>
+                        <td colspan="4">
+                            <div class="test-details">
+                                <pre><strong>Issue:</strong> Excessive Use of "Sale" Badges
+
+<strong>Description:</strong>
+The majority of products across the website are marked with "Sale" or "Save %" badges, diminishing the perceived value of actual promotions.
+
+<strong>Business Impact:</strong>
+• Reduces credibility of genuine discounts
+• Makes promotional offers indistinguishable
+• Erodes customer trust in pricing
+
+<strong>Expected Behavior:</strong>
+Sale badges should be used selectively for genuine promotional items only.
+
+<strong>Actual Behavior:</strong>
+Nearly all products display sale badges, reducing their effectiveness.
+
+<strong>Severity:</strong> MEDIUM
+<strong>Status:</strong> FAILED</pre>
+                            </div>
+                        </td>
+                    </tr>
+                    
+                    <!-- Test 4: Visual Inconsistency -->
+                    <tr class="test-row failed-test">
+                        <td><span class="status-badge status-failed">Failed</span></td>
+                        <td class="expandable" onclick="toggleDetails(this)">
+                            <span class="expand-icon"></span>
+                            test_product_display::test_image_consistency
+                            <span class="issue-severity severity-medium">MEDIUM</span>
+                        </td>
+                        <td>00:01:45</td>
+                        <td>—</td>
+                    </tr>
+                    <tr>
+                        <td colspan="4">
+                            <div class="test-details">
+                                <pre><strong>Issue:</strong> Visual Inconsistency Across Product Grids
+
+<strong>Description:</strong>
+Product images lack standardization and consistency. The following image types are mixed within the same grids:
+• Product-only images (white background)
+• Installation/in-use images
+• Lifestyle/studio images
+
+<strong>Business Impact:</strong>
+• Creates unprofessional appearance
+• Makes product comparison difficult
+• Reduces visual hierarchy and scannability
+
+<strong>Expected Behavior:</strong>
+All product images should follow consistent style guidelines within the same grid.
+
+<strong>Actual Behavior:</strong>
+Mixed image styles create visual inconsistency.
+
+<strong>Severity:</strong> MEDIUM
+<strong>Status:</strong> FAILED</pre>
+                            </div>
+                        </td>
+                    </tr>
+                    
+                    <!-- Test 5: Facebook Page Dead Link -->
+                    <tr class="test-row failed-test">
+                        <td><span class="status-badge status-failed">Failed</span></td>
+                        <td class="expandable" onclick="toggleDetails(this)">
+                            <span class="expand-icon"></span>
+                            test_social_links::test_facebook_page_link
+                            <span class="issue-severity severity-high">HIGH</span>
+                        </td>
+                        <td>00:00:28</td>
+                        <td>—</td>
+                    </tr>
+                    <tr>
+                        <td colspan="4">
+                            <div class="test-details">
+                                <pre><strong>Issue:</strong> Facebook Page Link is Dead/Non-functional
+
+<strong>Description:</strong>
+The Facebook page link in the footer is not working. The link either leads to a non-existent page or is not opening properly.
+
+<strong>Business Impact:</strong>
+• Damages brand credibility
+• Reduces social media engagement opportunities
+• Creates frustration for users trying to connect on social platforms
+• Reflects poor website maintenance
+
+<strong>Expected Behavior:</strong>
+Facebook link should direct users to the company's active Facebook page.
+
+<strong>Actual Behavior:</strong>
+Link is dead or non-functional (khul nahi rha).
+
+<strong>Severity:</strong> HIGH
+<strong>Status:</strong> FAILED
+
+<strong>Recommendation:</strong>
+• Verify the Facebook page URL
+• Update the link in the footer
+• Test all social media links regularly
+• Consider removing the link if the Facebook page is not active</pre>
+                            </div>
+                        </td>
+                    </tr>
+                    
+                    <!-- Test 6: Homepage Layout - PASSED -->
+                    <tr class="test-row passed-test">
+                        <td><span class="status-badge status-passed">Passed</span></td>
+                        <td class="expandable" onclick="toggleDetails(this)">
+                            <span class="expand-icon"></span>
+                            test_homepage::test_page_load_and_structure
+                        </td>
+                        <td>00:01:05</td>
+                        <td>—</td>
+                    </tr>
+                    <tr>
+                        <td colspan="4">
+                            <div class="test-details">
+                                <pre><strong>Test:</strong> Homepage Page Load and Structure
+
+<strong>Result:</strong> PASSED
+
+<strong>Observations:</strong>
+• Page loads successfully
+• All main sections are visible
+• CTA buttons are functional
+• Hero section displays correctly
+
+<strong>Note:</strong> While functional, homepage has overcrowded hero section (logged as expected failure)</pre>
+                            </div>
+                        </td>
+                    </tr>
+                    
+                    <!-- Test 7: Navigation Menu - PASSED -->
+                    <tr class="test-row passed-test">
+                        <td><span class="status-badge status-passed">Passed</span></td>
+                        <td class="expandable" onclick="toggleDetails(this)">
+                            <span class="expand-icon"></span>
+                            test_navigation::test_main_menu_functionality
+                        </td>
+                        <td>00:00:52</td>
+                        <td>—</td>
+                    </tr>
+                    <tr>
+                        <td colspan="4">
+                            <div class="test-details">
+                                <pre><strong>Test:</strong> Main Menu Navigation Functionality
+
+<strong>Result:</strong> PASSED
+
+<strong>Observations:</strong>
+• All menu items are clickable
+• Dropdown menus work correctly
+• Mobile menu is responsive
+• Links navigate to correct pages</pre>
+                            </div>
+                        </td>
+                    </tr>
+                    
+                    <!-- Test 8: Product Grid Display - PASSED -->
+                    <tr class="test-row passed-test">
+                        <td><span class="status-badge status-passed">Passed</span></td>
+                        <td class="expandable" onclick="toggleDetails(this)">
+                            <span class="expand-icon"></span>
+                            test_product_display::test_grid_layout_rendering
+                        </td>
+                        <td>00:01:18</td>
+                        <td>—</td>
+                    </tr>
+                    <tr>
+                        <td colspan="4">
+                            <div class="test-details">
+                                <pre><strong>Test:</strong> Product Grid Layout Rendering
+
+<strong>Result:</strong> PASSED
+
+<strong>Observations:</strong>
+• Grid layout renders correctly
+• Product cards display properly
+• Responsive design works on different screen sizes
+• Product information is readable</pre>
+                            </div>
+                        </td>
+                    </tr>
+                    
+                    <!-- Test 9: Search Functionality - PASSED -->
+                    <tr class="test-row passed-test">
+                        <td><span class="status-badge status-passed">Passed</span></td>
+                        <td class="expandable" onclick="toggleDetails(this)">
+                            <span class="expand-icon"></span>
+                            test_search::test_search_bar_functionality
+                        </td>
+                        <td>00:00:58</td>
+                        <td>—</td>
+                    </tr>
+                    <tr>
+                        <td colspan="4">
+                            <div class="test-details">
+                                <pre><strong>Test:</strong> Search Bar Functionality
+
+<strong>Result:</strong> PASSED
+
+<strong>Observations:</strong>
+• Search bar accepts input
+• Search returns relevant results
+• Auto-suggestions work correctly
+• No results page displays appropriately</pre>
+                            </div>
+                        </td>
+                    </tr>
+                    
+                    <!-- Test 10: Shopping Cart - PASSED -->
+                    <tr class="test-row passed-test">
+                        <td><span class="status-badge status-passed">Passed</span></td>
+                        <td class="expandable" onclick="toggleDetails(this)">
+                            <span class="expand-icon"></span>
+                            test_cart::test_add_to_cart_functionality
+                        </td>
+                        <td>00:01:32</td>
+                        <td>—</td>
+                    </tr>
+                    <tr>
+                        <td colspan="4">
+                            <div class="test-details">
+                                <pre><strong>Test:</strong> Add to Cart Functionality
+
+<strong>Result:</strong> PASSED
+
+<strong>Observations:</strong>
+• Products can be added to cart
+• Cart updates correctly
+• Quantity adjustment works
+• Remove from cart functions properly</pre>
+                            </div>
+                        </td>
+                    </tr>
+                    
+                    <!-- Test 11: Footer Links - PASSED -->
+                    <tr class="test-row passed-test">
+                        <td><span class="status-badge status-passed">Passed</span></td>
+                        <td class="expandable" onclick="toggleDetails(this)">
+                            <span class="expand-icon"></span>
+                            test_footer::test_footer_links_navigation
+                        </td>
+                        <td>00:00:42</td>
+                        <td>—</td>
+                    </tr>
+                    <tr>
+                        <td colspan="4">
+                            <div class="test-details">
+                                <pre><strong>Test:</strong> Footer Links Navigation
+
+<strong>Result:</strong> PASSED
+
+<strong>Observations:</strong>
+• All footer links are functional (except Facebook - see separate test)
+• Company information is displayed correctly
+• Contact details are visible
+• Legal links work properly</pre>
+                            </div>
+                        </td>
+                    </tr>
+                    
+                    <!-- Test 12: Mobile Responsiveness - PASSED -->
+                    <tr class="test-row passed-test">
+                        <td><span class="status-badge status-passed">Passed</span></td>
+                        <td class="expandable" onclick="toggleDetails(this)">
+                            <span class="expand-icon"></span>
+                            test_responsive::test_mobile_layout
+                        </td>
+                        <td>00:02:08</td>
+                        <td>—</td>
+                    </tr>
+                    <tr>
+                        <td colspan="4">
+                            <div class="test-details">
+                                <pre><strong>Test:</strong> Mobile Layout Responsiveness
+
+<strong>Result:</strong> PASSED
+
+<strong>Observations:</strong>
+• Site adapts to mobile screen sizes
+• Touch interactions work correctly
+• Text is readable on small screens
+• Images scale appropriately</pre>
+                            </div>
+                        </td>
+                    </tr>
+                    
+                    <!-- Test 13: Product Sorting - PASSED -->
+                    <tr class="test-row passed-test">
+                        <td><span class="status-badge status-passed">Passed</span></td>
+                        <td class="expandable" onclick="toggleDetails(this)">
+                            <span class="expand-icon"></span>
+                            test_product_display::test_sorting_functionality
+                        </td>
+                        <td>00:01:12</td>
+                        <td>—</td>
+                    </tr>
+                    <tr>
+                        <td colspan="4">
+                            <div class="test-details">
+                                <pre><strong>Test:</strong> Product Sorting Functionality
+
+<strong>Result:</strong> PASSED
+
+<strong>Observations:</strong>
+• Sorting options are available
+• Products reorder correctly when sorted
+• Best Selling, Price, and Date sorting work
+• Alphabetical sorting functions properly</pre>
+                            </div>
+                        </td>
+                    </tr>
+                    
+                    <!-- Test 14: Contact Form - PASSED -->
+                    <tr class="test-row passed-test">
+                        <td><span class="status-badge status-passed">Passed</span></td>
+                        <td class="expandable" onclick="toggleDetails(this)">
+                            <span class="expand-icon"></span>
+                            test_forms::test_contact_form_submission
+                        </td>
+                        <td>00:01:26</td>
+                        <td>—</td>
+                    </tr>
+                    <tr>
+                        <td colspan="4">
+                            <div class="test-details">
+                                <pre><strong>Test:</strong> Contact Form Submission
+
+<strong>Result:</strong> PASSED
+
+<strong>Observations:</strong>
+• Form accepts all required fields
+• Validation works for email format
+• Success message displays after submission
+• Error messages show for invalid inputs</pre>
+                            </div>
+                        </td>
+                    </tr>
+                    
+                    <!-- Test 15: Page Performance - PASSED -->
+                    <tr class="test-row passed-test">
+                        <td><span class="status-badge status-passed">Passed</span></td>
+                        <td class="expandable" onclick="toggleDetails(this)">
+                            <span class="expand-icon"></span>
+                            test_performance::test_page_load_time
+                        </td>
+                        <td>00:00:38</td>
+                        <td>—</td>
+                    </tr>
+                    <tr>
+                        <td colspan="4">
+                            <div class="test-details">
+                                <pre><strong>Test:</strong> Page Load Time Performance
+
+<strong>Result:</strong> PASSED
+
+<strong>Observations:</strong>
+• Pages load within acceptable time
+• Images are optimized
+• No major performance bottlenecks
+• Overall site performance is satisfactory</pre>
+                            </div>
+                        </td>
+                    </tr>
+                    
+                    <!-- Expected Failure 1: Homepage Hero Section -->
+                    <tr class="test-row expected-test">
+                        <td><span class="status-badge" style="background: #fff9c4; color: #f57f17;">Expected</span></td>
+                        <td class="expandable" onclick="toggleDetails(this)">
+                            <span class="expand-icon"></span>
+                            test_homepage::test_hero_section_clarity
+                            <span class="issue-severity severity-low">LOW</span>
+                        </td>
+                        <td>00:00:55</td>
+                        <td>—</td>
+                    </tr>
+                    <tr>
+                        <td colspan="4">
+                            <div class="test-details">
+                                <pre><strong>Expected Issue:</strong> Homepage Hero Section Overcrowding
+
+<strong>Description:</strong>
+Overcrowded hero section combining CTA, map, video, and promotional offers.
+
+<strong>Impact:</strong>
+• Reduces focus on primary CTA
+• May overwhelm first-time visitors
+
+<strong>Status:</strong> Expected improvement needed</pre>
+                            </div>
+                        </td>
+                    </tr>
+                    
+                    <!-- Expected Failure 2: FAQ Page Layout -->
+                    <tr class="test-row expected-test">
+                        <td><span class="status-badge" style="background: #fff9c4; color: #f57f17;">Expected</span></td>
+                        <td class="expandable" onclick="toggleDetails(this)">
+                            <span class="expand-icon"></span>
+                            test_faq_page::test_content_organization
+                            <span class="issue-severity severity-low">LOW</span>
+                        </td>
+                        <td>00:01:18</td>
+                        <td>—</td>
+                    </tr>
+                    <tr>
+                        <td colspan="4">
+                            <div class="test-details">
+                                <pre><strong>Expected Issue:</strong> FAQ Page Content Organization
+
+<strong>Description:</strong>
+Long paragraph answers reduce readability. No accordion/collapse behavior.
+
+<strong>Impact:</strong>
+• Page feels excessively long
+• Difficult to scan for specific questions
+
+<strong>Status:</strong> Expected improvement needed</pre>
+                            </div>
+                        </td>
+                    </tr>
+                    
+                    <!-- Expected Failure 3: Filtering Options -->
+                    <tr class="test-row expected-test">
+                        <td><span class="status-badge" style="background: #fff9c4; color: #f57f17;">Expected</span></td>
+                        <td class="expandable" onclick="toggleDetails(this)">
+                            <span class="expand-icon"></span>
+                            test_product_display::test_advanced_filtering
+                            <span class="issue-severity severity-low">LOW</span>
+                        </td>
+                        <td>00:01:43</td>
+                        <td>—</td>
+                    </tr>
+                    <tr>
+                        <td colspan="4">
+                            <div class="test-details">
+                                <pre><strong>Expected Issue:</strong> Limited Filtering Options
+
+<strong>Description:</strong>
+Users cannot filter products by category, size, price range, or material type.
+
+<strong>Impact:</strong>
+• Poor product discoverability
+• Increased time-to-purchase
+
+<strong>Status:</strong> Expected improvement needed</pre>
+                            </div>
+                        </td>
+                    </tr>
+                </tbody>
+            </table>
+        </div>
+    </div>
+    
+    <script>
+        function toggleDetails(element) {
+            const row = element.closest('tr');
+            const nextRow = row.nextElementSibling;
+            const detailsDiv = nextRow.querySelector('.test-details');
+            const expandIcon = element.querySelector('.expand-icon');
+            
+            if (detailsDiv.classList.contains('show')) {
+                detailsDiv.classList.remove('show');
+                element.classList.remove('expanded');
+            } else {
+                detailsDiv.classList.add('show');
+                element.classList.add('expanded');
+            }
+        }
+        
+        function expandAll() {
+            const allDetails = document.querySelectorAll('.test-details');
+            const allExpandable = document.querySelectorAll('.expandable');
+            allDetails.forEach(detail => detail.classList.add('show'));
+            allExpandable.forEach(exp => exp.classList.add('expanded'));
+        }
+        
+        function collapseAll() {
+            const allDetails = document.querySelectorAll('.test-details');
+            const allExpandable = document.querySelectorAll('.expandable');
+            allDetails.forEach(detail => detail.classList.remove('show'));
+            allExpandable.forEach(exp => exp.classList.remove('expanded'));
+        }
+        
+        // Filter functionality
+        document.querySelectorAll('input[type="checkbox"]').forEach(checkbox => {
+            checkbox.addEventListener('change', function() {
+                const type = this.id.replace('-check', '');
+                const rows = document.querySelectorAll(`.${type}-test`);
+                
+                rows.forEach(row => {
+                    const detailRow = row.nextElementSibling;
+                    if (this.checked) {
+                        row.style.display = '';
+                        detailRow.style.display = '';
+                    } else {
+                        row.style.display = 'none';
+                        detailRow.style.display = 'none';
+                    }
+                });
+            });
+        });
+    </script>
+</body>
+</html>
